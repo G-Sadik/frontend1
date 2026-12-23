@@ -23,6 +23,12 @@ pipeline {
                 }
             }
         }
+        stage('dp-check') {
+            steps {
+                dependencyCheck additionalArguments: '--scan ./ --disableYarnAudit --disableNodeAudit', odcInstallation: 'dp-check'
+                dependencyCheckPublisher pattern: '**/dependency-check-report.xml'
+            }
+        }
         stage('image_build') {
             steps {
                 sh 'docker build -t sadik18/frontend:v2 .'
