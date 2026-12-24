@@ -51,8 +51,8 @@ pipeline {
         stage('deploy') {
             steps {
                 sh '''
-                    docker rm -f waf || true
-                    docker run -d --name waf -p 1000:80 sadik18/frontend:v1
+                    docker rm -f f1 || true
+                    docker run -d --name f1 -p 1000:80 sadik18/frontend:v1
                 '''
             }
         }
