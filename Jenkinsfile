@@ -25,25 +25,25 @@ pipeline {
         }
         stage('dp-check') {
             steps {
-                dependencyCheck additionalArguments: '--scan ./ --disableYarnAudit --disableNodeAudit', odcInstallation: 'dp-check'
+                dependencyCheck additionalArguments: '--scan ./', odcInstallation: 'dp-check', nvdCredentialsId: 'nvd-key'
                 dependencyCheckPublisher pattern: '**/dependency-check-report.xml'
             }
         }
         stage('image_build') {
             steps {
-                sh 'docker build -t sadik18/frontend:v2 .'
+                sh 'docker build -t sadik18/frontend:v1 .'
             }
         }
         stage('img_scan') {
             steps {
-                sh 'trivy image sadik18/frontend:v2'
+                sh 'trivy image sadik18/frontend:v1'
             }
         }
         stage('img_push') {
             steps {
                 script {
                     withDockerRegistry(credentialsId: 'dockerhub') {
-                        sh 'docker push sadik18/frontend:v2'
+                        sh 'docker push sadik18/frontend:v1'
                     }
                 }
             }
@@ -51,8 +51,8 @@ pipeline {
         stage('deploy') {
             steps {
                 sh '''
-                    docker rm -f f1 || true
-                    docker run -d --name f1 -p 1000:80 sadik18/frontend:v2
+                    docker rm -f waf || true
+                    docker run -d --name waf -p 1000:80 sadik18/frontend:v1
                 '''
             }
         }
